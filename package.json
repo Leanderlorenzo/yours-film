@@ -1,0 +1,6 @@
+{
+  "name": "violet-film",
+  "private": true,
+  "type": "module",
+  "scripts": { "serve": "node tools/serve.mjs 4470" }
+}

@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><title>Yours · the film, Cut 26, drawn live</title><style>html{background:#1c1a1e}body{margin:0;display:grid;place-items:center;min-height:100vh}canvas{display:block;width:min(100vw,177.8vh);height:auto}</style><canvas id="c" width="1920" height="1080"></canvas>
+<script type="module">
+import { Sheet } from './engine/tools.js'
+import * as film from './film.js'
+const sh = new Sheet(document.getElementById('c')), q = new URLSearchParams(location.search); window.sh = sh; let last = null
+// a picture is only drawn again when it is another picture: line texture updates on twos
+window.picture = (F, k = 1) => { const key = film.keyOf(F) + '@' + k; if (key !== last) { film.render(sh, F, k); last = key } return film.shotOf(F).id }
+// several pictures laid over each other, to see the way a thing goes and how far apart its pictures lie
+window.onion = (Fs, k = 1) => { const g = document.createElement('canvas'); g.width = sh.canvas.width; g.height = sh.canvas.height; const d = g.getContext('2d'); d.fillStyle = '#fff'; d.fillRect(0, 0, g.width, g.height); d.globalCompositeOperation = 'darken'; for (const F of Fs) { picture(F, k); d.drawImage(sh.canvas, 0, 0) } return g.toDataURL('image/jpeg', .9) }
+window.info = () => ({ total: film.TOTAL, fps: film.FPS, cues: film.cues().length, shots: film.SHOTS.map(s => ({ id: s.id, at: s.at, frames: s.frames })) })
+window.still = (F, k = 1, type = 'image/jpeg', quality = .9) => { picture(F, k); return sh.canvas.toDataURL(type, quality) }
+window.READY = true
+if (!q.has('still')) { const t0 = performance.now(), a = +(q.get('from') ?? 0); const go = () => { const F = (a + Math.floor((performance.now() - t0) / 1000 * film.FPS)) % film.TOTAL; picture(F, +(q.get('k') ?? .5)); requestAnimationFrame(go) }; go() } else picture(+q.get('still'), 1)
+</script>

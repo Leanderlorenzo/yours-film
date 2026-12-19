@@ -1,0 +1,6 @@
+delivery/
+*.mp4
+yours-film-*.html
+.DS_Store
+node_modules/
+.env*
